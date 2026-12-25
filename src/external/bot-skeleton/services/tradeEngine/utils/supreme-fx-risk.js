@@ -46,6 +46,7 @@ const getOrCreateDay = (accountId, balance, date = new Date()) => {
             realizedProfit: 0,
             tradesClosed: 0,
         });
+        persistDailyAccounts();
     }
     return dailyAccounts.get(key);
 };
