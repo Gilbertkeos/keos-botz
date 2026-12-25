@@ -1,0 +1,97 @@
+import PurchaseFactory from './Purchase';
+
+const send = jest.fn();
+const prepareRiskManagedTrade = jest.fn();
+const contractStatus = jest.fn();
+const log = jest.fn();
+const info = jest.fn();
+const dispatch = jest.fn();
+const purchaseSuccessful = jest.fn(() => ({ type: 'PURCHASE_SUCCESSFUL' }));
+const doUntilDone = jest.fn(action => Promise.resolve().then(action));
+const tradeOptionToBuy = jest.fn(() => ({ amount: 10, basis: 'stake', contract_type: 'CALL' }));
+
+jest.mock('../../api/api-base', () => ({ api_base: { api: { send } } }));
+jest.mock('../utils/broadcast', () => ({
+    contractStatus: (...args) => contractStatus(...args),
+    info: (...args) => info(...args),
+    log: (...args) => log(...args),
+}));
+jest.mock('../utils/helpers', () => ({
+    doUntilDone: (...args) => doUntilDone(...args),
+    getUUID: jest.fn(),
+    recoverFromError: jest.fn(),
+    tradeOptionToBuy: (...args) => tradeOptionToBuy(...args),
+}));
+jest.mock('../utils/supreme-fx-risk', () => ({
+    prepareRiskManagedTrade: (...args) => prepareRiskManagedTrade(...args),
+}));
+jest.mock('./state/actions', () => ({
+    purchaseSuccessful: (...args) => purchaseSuccessful(...args),
+}));
+jest.mock('./state/constants', () => ({ BEFORE_PURCHASE: 'BEFORE_PURCHASE' }));
+jest.mock('../../../constants/messages', () => ({ LogTypes: { PURCHASE: 'PURCHASE' } }));
+
+const createPurchase = () => {
+    const Purchase = PurchaseFactory(class {});
+    const instance = new Purchase();
+    instance.store = {
+        getState: () => ({ scope: 'BEFORE_PURCHASE' }),
+        dispatch,
+    };
+    instance.tradeOptions = { amount: 10, basis: 'stake' };
+    instance.getBalance = jest.fn(() => 1000);
+    instance.accountInfo = { loginid: 'VRTC123456' };
+    instance.checkLimits = jest.fn();
+    instance.options = { timeMachineEnabled: false };
+    instance.is_proposal_subscription_required = false;
+    instance.updateAndReturnTotalRuns = jest.fn(() => 1);
+    return instance;
+};
+
+describe('SUPREME FX purchase boundary', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        prepareRiskManagedTrade.mockImplementation(options => options);
+        send.mockResolvedValue({
+            buy: { transaction_id: 11, contract_id: 22, buy_price: 10 },
+        });
+    });
+
+    it('does not send a buy request when the demo/risk guard rejects the purchase', () => {
+        prepareRiskManagedTrade.mockImplementation(() => {
+            throw new Error('DEMO-ONLY');
+        });
+        const instance = createPurchase();
+
+        expect(() => instance.purchase('CALL')).toThrow('DEMO-ONLY');
+        expect(send).not.toHaveBeenCalled();
+    });
+
+    it('does not buy a stale proposal when the risk-approved stake differs', () => {
+        prepareRiskManagedTrade.mockReturnValue({ amount: 20, basis: 'stake' });
+        const instance = createPurchase();
+
+        expect(() => instance.purchase('CALL')).toThrow(/stake is stale/);
+        expect(send).not.toHaveBeenCalled();
+    });
+
+    it('checks limits and the risk guard before sending an approved demo buy request', async () => {
+        const instance = createPurchase();
+
+        await instance.purchase('CALL');
+
+        expect(prepareRiskManagedTrade).toHaveBeenCalledWith(
+            instance.tradeOptions,
+            1000,
+            'VRTC123456'
+        );
+        expect(instance.checkLimits).toHaveBeenCalledWith(instance.tradeOptions);
+        expect(send).toHaveBeenCalledWith({
+            amount: 10,
+            basis: 'stake',
+            contract_type: 'CALL',
+        });
+        expect(instance.contractId).toBe(22);
+        expect(dispatch).toHaveBeenCalledWith({ type: 'PURCHASE_SUCCESSFUL' });
+    });
+});
