@@ -94,18 +94,25 @@ export default Engine =>
 
         /* eslint-enable */
         checkLimits(tradeOption) {
-            if (!tradeOption.limitations) {
+            const limitations = tradeOption?.limitations;
+            if (!limitations) {
                 return;
             }
 
-            const {
-                limitations: { maxLoss, maxTrades },
-            } = tradeOption;
+            const { maxLoss, maxTrades } = limitations;
+            const isDisabled = value => value === undefined || value === null || value === 0;
 
-            if (maxTrades && this.sessionRuns >= maxTrades) {
+            if (!isDisabled(maxTrades) && (!Number.isSafeInteger(maxTrades) || maxTrades < 1)) {
+                throw createError('CustomLimitsReached', 'SUPREME FX: invalid session max-trades limit.');
+            }
+            if (!isDisabled(maxLoss) && (!Number.isFinite(maxLoss) || maxLoss < 0)) {
+                throw createError('CustomLimitsReached', 'SUPREME FX: invalid session max-loss limit.');
+            }
+
+            if (!isDisabled(maxTrades) && this.sessionRuns >= maxTrades) {
                 throw createError('CustomLimitsReached', getLocalizedErrorMessage('MaxTradesReached'));
             }
-            if (maxLoss && this.sessionProfit <= -maxLoss) {
+            if (!isDisabled(maxLoss) && this.sessionProfit <= -maxLoss) {
                 throw createError('CustomLimitsReached', getLocalizedErrorMessage('MaxLossReached'));
             }
         }
