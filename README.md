@@ -133,17 +133,21 @@ Deriv Blockly builder, charts, OAuth flow, and dashboard.
   and saved in browser local storage.
 - **Limits:** max-trades and max-loss limits from a Blockly strategy are checked
   independently before every new contract, not only when the bot starts.
+- **Market analysis module:** adds tested EMA, RSI, and ATR calculations with separate scalping (9/21 EMA) and day-trading (20/50 EMA) presets. It returns BUY/SELL/HOLD analysis only; it does not submit orders or guarantee outcomes. It requires completed OHLC candles and a caller-provided volatility threshold.
 - **Brand:** app name and theme are updated to SUPREME FX (gold / black).
 
 ### Important scope and limitations
 
 The current Deriv Blockly engine runs the strategy against its selected underlying
 and contract definition; it is not a portfolio engine that simultaneously opens
-three positions across every market. Supported symbols and contract types depend on
-Deriv's live `active_symbols` and `contracts_for` responses. A strategy must be
-configured for each desired market. The existing trade engine serializes a single
-active contract, so a three-concurrent-trade feature has **not** been claimed or
-enabled.
+three positions across every market. The new EMA/RSI/ATR analysis module is not yet
+wired into the Blockly execution loop or a multi-market scanner. Supported symbols
+and contract types depend on Deriv's live `active_symbols` and `contracts_for`
+responses. A strategy must be configured for each desired market. The existing
+trade engine serializes a single active contract, so a three-concurrent-trade feature
+has **not** been claimed or enabled. Forex CFD execution requires a separate Deriv
+CFD API integration; the current proposal/buy flow must not be treated as a general
+Forex CFD executor.
 
 The 2% setting is a **maximum stake**, not a guarantee that every product has a
 fixed 2% account-risk outcome. The daily stop uses realized results reported when
