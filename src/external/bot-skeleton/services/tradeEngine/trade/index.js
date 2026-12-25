@@ -94,8 +94,6 @@ export default class TradeEngine extends Balance(Purchase(Sell(OpenContract(Prop
             throw createError('NotInitialized', getLocalizedErrorMessage('NotInitialized'));
         }
 
-        globalObserver.emit('bot.running');
-
         const validated_trade_options = this.validateTradeOptions(tradeOptions);
         // Risk is based on the authenticated account balance; stake is the maximum
         // amount at risk on standard Deriv contracts. Never accept a zero/unknown balance.
@@ -106,8 +104,9 @@ export default class TradeEngine extends Balance(Purchase(Sell(OpenContract(Prop
         );
 
         this.tradeOptions = { ...risk_managed_options, symbol: this.options.symbol };
-        this.store.dispatch(start());
         this.checkLimits(validated_trade_options);
+        globalObserver.emit('bot.running');
+        this.store.dispatch(start());
 
         this.makeDirectPurchaseDecision();
     }
