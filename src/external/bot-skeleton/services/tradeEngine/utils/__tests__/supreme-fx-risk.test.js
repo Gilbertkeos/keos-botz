@@ -1,0 +1,35 @@
+import {
+    getDailyRiskSnapshot,
+    prepareRiskManagedTrade,
+    recordRiskManagedClose,
+} from '../supreme-fx-risk';
+
+describe('SUPREME FX risk guard', () => {
+    const date = new Date('2026-12-25T10:00:00');
+    const account = 'VRTC123456';
+
+    it('caps each stake at 2 percent of current demo balance', () => {
+        const options = prepareRiskManagedTrade({ amount: 100, basis: 'stake' }, 1000, account, date);
+        expect(options.amount).toBe(20);
+        expect(options.basis).toBe('stake');
+    });
+
+    it('does not increase a smaller requested stake', () => {
+        const options = prepareRiskManagedTrade({ amount: 5, basis: 'stake' }, 1000, account, date);
+        expect(options.amount).toBe(5);
+    });
+
+    it('blocks non-demo accounts', () => {
+        expect(() => prepareRiskManagedTrade({ amount: 5 }, 1000, 'CR123456', date)).toThrow(/DEMO-ONLY/);
+    });
+
+    it('pauses new trades after a 4 percent realized daily loss', () => {
+        recordRiskManagedClose(account, -40, 960, date);
+        expect(getDailyRiskSnapshot(account, 960, date).paused).toBe(true);
+        expect(() => prepareRiskManagedTrade({ amount: 5 }, 960, account, date)).toThrow(/daily loss limit reached/);
+    });
+
+    it('rejects a missing or zero balance', () => {
+        expect(() => prepareRiskManagedTrade({ amount: 1 }, 0, account, date)).toThrow(/balance is unavailable/);
+    });
+});

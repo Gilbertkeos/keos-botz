@@ -1,15 +1,15 @@
 {
-    "brand_name": "YourBrand",
+    "brand_name": "SUPREME FX",
     "brand_domain": "yourbrand.com",
     "brand_hostname": {
         "staging": "staging.yourbrand.com/dashboard",
         "production": "yourbrand.com/dashboard"
     },
-    "domain_name": "YourBrand.com",
+    "domain_name": "SUPREME FX",
     "colors": {
-        "primary": "#3B82F6",
-        "secondary": "#64748b",
-        "tertiary": "#8b5cf6",
+        "primary": "#D4AF37",
+        "secondary": "#111827",
+        "tertiary": "#F5D76E",
         "success": "#10b981",
         "danger": "#ef4444",
         "warning": "#f59e0b",
@@ -79,7 +79,7 @@
         "css_variable_prefix": "--brand"
     },
     "platform": {
-        "name": "keosbotz",
+        "name": "SUPREME FX",
         "i18n": {
             "default_language": "EN"
         },

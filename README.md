@@ -117,3 +117,47 @@ not Next.js config:
 
 When assembled by the App Builder, these are configured for you (logo upload, color,
 font, and app name are injected at deploy time).
+
+## SUPREME FX safety upgrade
+
+This fork/branch adds a guarded demo-trading profile while retaining the existing
+Deriv Blockly builder, charts, OAuth flow, and dashboard.
+
+- **Demo-only execution:** the strategy engine rejects account IDs that are not
+  Deriv demo IDs beginning with `VRTC` or `VRT`.
+- **Stake cap:** every new trade is forced to Stake basis and its stake is capped
+  at 2% of the authenticated account's current balance. Smaller requested stakes
+  remain smaller. The account balance must be available.
+- **Daily stop:** the 4% realized-loss stop is rechecked immediately before every
+  contract purchase. The daily ledger is keyed by account and local calendar date
+  and saved in browser local storage.
+- **Limits:** max-trades and max-loss limits from a Blockly strategy are checked
+  independently before every new contract, not only when the bot starts.
+- **Market analysis module:** adds tested EMA, RSI, and ATR calculations with separate scalping (9/21 EMA) and day-trading (20/50 EMA) presets. It returns BUY/SELL/HOLD analysis only; it does not submit orders or guarantee outcomes. It requires completed OHLC candles and a caller-provided volatility threshold.
+- **Brand:** app name and theme are updated to SUPREME FX (gold / black).
+
+### Important scope and limitations
+
+The current Deriv Blockly engine runs the strategy against its selected underlying
+and contract definition; it is not a portfolio engine that simultaneously opens
+three positions across every market. The new EMA/RSI/ATR analysis module is not yet
+wired into the Blockly execution loop or a multi-market scanner. Supported symbols
+and contract types depend on Deriv's live `active_symbols` and `contracts_for`
+responses. A strategy must be configured for each desired market. The existing
+trade engine serializes a single active contract, so a three-concurrent-trade feature
+has **not** been claimed or enabled. Forex CFD execution requires a separate Deriv
+CFD API integration; the current proposal/buy flow must not be treated as a general
+Forex CFD executor.
+
+The 2% setting is a **maximum stake**, not a guarantee that every product has a
+fixed 2% account-risk outcome. The daily stop uses realized results reported when
+contracts close; it cannot cap floating losses before Deriv reports a close. The
+daily ledger is browser-local and can be lost if site data is cleared or another
+browser/device is used. For stronger enforcement, move risk state to a trusted
+server-side service before any live-account release.
+
+This branch intentionally remains demo-only. Do not put account passwords, API
+tokens, or other credentials in source control, build variables exposed to the
+browser, screenshots, or issue reports. Authenticate through Deriv's OAuth flow.
+Test the full workflow on demo and review API permissions before considering any
+other deployment. Trading can lose money; no win rate or profit is guaranteed.

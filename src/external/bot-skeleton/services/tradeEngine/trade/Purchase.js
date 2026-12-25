@@ -2,6 +2,7 @@ import { LogTypes } from '../../../constants/messages';
 import { api_base } from '../../api/api-base';
 import { contractStatus, info, log } from '../utils/broadcast';
 import { doUntilDone, getUUID, recoverFromError, tradeOptionToBuy } from '../utils/helpers';
+import { prepareRiskManagedTrade } from '../utils/supreme-fx-risk';
 import { purchaseSuccessful } from './state/actions';
 import { BEFORE_PURCHASE } from './state/constants';
 
@@ -15,6 +16,23 @@ export default Engine =>
             if (this.store.getState().scope !== BEFORE_PURCHASE) {
                 return Promise.resolve();
             }
+
+            // Re-check the demo account, daily stop, and current balance immediately
+            // before EVERY purchase. Proposals were priced earlier, so stop and require
+            // a restart if the safe stake has changed rather than buying a stale proposal.
+            const refreshedOptions = prepareRiskManagedTrade(
+                this.tradeOptions,
+                this.getBalance(),
+                this.accountInfo?.loginid
+            );
+            if (refreshedOptions.amount !== this.tradeOptions.amount) {
+                throw new Error(
+                    'SUPREME FX: account balance changed; the approved stake is stale. Stop and restart the bot to request a fresh proposal.'
+                );
+            }
+            // Blockly session limits must be checked on every new contract, not only
+            // once when the user starts the bot.
+            this.checkLimits(this.tradeOptions);
 
             const onSuccess = response => {
                 // Don't unnecessarily send a forget request for a purchased contract.
