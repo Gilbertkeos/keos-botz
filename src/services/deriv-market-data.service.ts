@@ -1,4 +1,5 @@
 import { ActiveSymbolInput } from './active-symbols-processor.service';
+import { api_base } from '../external/bot-skeleton/services/api/api-base';
 import { analyzeMarketCandles, MarketCandle, MarketSignal } from './market-signal.service';
 
 type CandleHistoryRequest = {
@@ -126,4 +127,23 @@ export const scanMarketWatchlist = async (
     }
 
     return results;
+};
+
+
+/**
+ * Run a manual, analysis-only scan against the app's existing Deriv connection.
+ * No new websocket is opened and no order/proposal endpoint is called.
+ */
+export const scanCurrentDerivMarkets = async (options: MarketScanOptions = {}): Promise<MarketSignal[]> => {
+    const api = api_base.api;
+    if (!api || !Array.isArray(api_base.market_watchlist) || api_base.market_watchlist.length === 0) {
+        return [];
+    }
+
+    const request: CandleRequest = async payload => {
+        // DerivAPIBasic.send resolves with the matching WebSocket response.
+        return (await api.send(payload)) as unknown as CandleHistoryResponse;
+    };
+
+    return scanMarketWatchlist(request, api_base.market_watchlist, options);
 };
