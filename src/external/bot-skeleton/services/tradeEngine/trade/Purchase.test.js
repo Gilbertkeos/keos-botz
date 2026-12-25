@@ -86,7 +86,7 @@ describe('SUPREME FX purchase boundary', () => {
             'VRTC123456'
         );
         expect(instance.checkLimits).toHaveBeenCalledWith(instance.tradeOptions);
-        expect(send).toHaveBeenCalledWith({
+        expect(mockSend).toHaveBeenCalledWith({
             amount: 10,
             basis: 'stake',
             contract_type: 'CALL',
