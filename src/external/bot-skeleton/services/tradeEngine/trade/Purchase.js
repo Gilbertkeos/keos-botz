@@ -30,6 +30,9 @@ export default Engine =>
                     'SUPREME FX: account balance changed; the approved stake is stale. Stop and restart the bot to request a fresh proposal.'
                 );
             }
+            // Blockly session limits must be checked on every new contract, not only
+            // once when the user starts the bot.
+            this.checkLimits(this.tradeOptions);
 
             const onSuccess = response => {
                 // Don't unnecessarily send a forget request for a purchased contract.
