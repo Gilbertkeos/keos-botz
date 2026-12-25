@@ -57,21 +57,21 @@ describe('SUPREME FX purchase boundary', () => {
         });
     });
 
-    it('does not send a buy request when the demo/risk guard rejects the purchase', () => {
+    it('does not send a buy request when the demo/risk guard rejects the purchase', async () => {
         mockPrepareRiskManagedTrade.mockImplementation(() => {
             throw new Error('DEMO-ONLY');
         });
         const instance = createPurchase();
 
-        expect(() => instance.purchase('CALL')).toThrow('DEMO-ONLY');
+        await expect(instance.purchase('CALL')).rejects.toThrow('DEMO-ONLY');
         expect(mockSend).not.toHaveBeenCalled();
     });
 
-    it('does not buy a stale proposal when the risk-approved stake differs', () => {
+    it('does not buy a stale proposal when the risk-approved stake differs', async () => {
         mockPrepareRiskManagedTrade.mockReturnValue({ amount: 20, basis: 'stake' });
         const instance = createPurchase();
 
-        expect(() => instance.purchase('CALL')).toThrow(/stake is stale/);
+        await expect(instance.purchase('CALL')).rejects.toThrow(/stake is stale/);
         expect(mockSend).not.toHaveBeenCalled();
     });
 
