@@ -133,7 +133,7 @@ Deriv Blockly builder, charts, OAuth flow, and dashboard.
   and saved in browser local storage.
 - **Limits:** max-trades and max-loss limits from a Blockly strategy are checked
   independently before every new contract, not only when the bot starts.
-- **Market analysis module:** adds tested EMA, RSI, and ATR calculations with separate scalping (9/21 EMA) and day-trading (20/50 EMA) presets. It returns BUY/SELL/HOLD analysis only; it does not submit orders or guarantee outcomes. It requires completed OHLC candles and a caller-provided volatility threshold.
+- **Market analysis scanner:** the logged-in dashboard includes a manual SUPREME FX scanner. It uses the existing Deriv WebSocket session to request bounded one-shot OHLC history for up to 20 unique watchlist symbols sequentially, without candle subscriptions. The forming final candle is excluded; the EMA 9/21 + RSI engine returns BUY/SELL/HOLD analysis only. Failed requests return HOLD. It does not submit orders or guarantee outcomes.
 - **Brand:** app name and theme are updated to SUPREME FX (gold / black).
 
 ### Important scope and limitations
