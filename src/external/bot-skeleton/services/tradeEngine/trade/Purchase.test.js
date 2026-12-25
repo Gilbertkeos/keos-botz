@@ -83,7 +83,8 @@ describe('SUPREME FX purchase boundary', () => {
         expect(mockPrepareRiskManagedTrade).toHaveBeenCalledWith(
             instance.tradeOptions,
             1000,
-            'VRTC123456'
+            'VRTC123456',
+            expect.any(Date)
         );
         expect(instance.checkLimits).toHaveBeenCalledWith(instance.tradeOptions);
         expect(mockSend).toHaveBeenCalledWith({
