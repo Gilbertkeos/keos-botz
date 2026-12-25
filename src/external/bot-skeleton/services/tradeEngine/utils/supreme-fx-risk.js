@@ -107,3 +107,17 @@ export const getDailyRiskSnapshot = (accountId, balance, date = new Date()) => {
         paused: day.realizedProfit <= -(day.startingBalance * MAX_DAILY_LOSS),
     };
 };
+
+/**
+ * Final purchase-boundary check. A proposal may have been priced against an
+ * older balance, so reject it if the currently approved stake has changed.
+ */
+export const getApprovedPurchaseOptions = (tradeOptions, balance, accountId, date = new Date()) => {
+    const approvedOptions = prepareRiskManagedTrade(tradeOptions, balance, accountId, date);
+    if (approvedOptions.amount !== tradeOptions.amount) {
+        throw new Error(
+            'SUPREME FX: account balance changed; the approved stake is stale. Stop and restart the bot to request a fresh proposal.'
+        );
+    }
+    return approvedOptions;
+};
