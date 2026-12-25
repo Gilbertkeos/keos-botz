@@ -1,0 +1,96 @@
+.market-scanner {
+    width: 100%;
+    margin: 1.6rem 0;
+    padding: 1.6rem;
+    border: 1px solid var(--general-section-1);
+    border-radius: 0.8rem;
+    background: var(--general-main-1);
+
+    &__heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.2rem;
+        flex-wrap: wrap;
+
+        h3 {
+            margin: 0;
+            color: var(--text-prominent);
+            font-size: 1.6rem;
+        }
+
+        p {
+            margin: 0.4rem 0 0;
+            color: var(--text-general);
+            font-size: 1.2rem;
+        }
+    }
+
+    &__button {
+        border: 0;
+        border-radius: 0.4rem;
+        padding: 0.8rem 1.4rem;
+        color: var(--text-colored-background);
+        background: var(--brand-red-coral);
+        font-weight: 600;
+        cursor: pointer;
+
+        &:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+    }
+
+    &__message {
+        margin: 1.2rem 0 0;
+        color: var(--text-general);
+    }
+
+    &__table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 1.2rem;
+    }
+
+    &__table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 1.2rem;
+
+        th, td {
+            padding: 0.8rem;
+            border-bottom: 1px solid var(--general-section-1);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            color: var(--text-less-prominent);
+            font-weight: 600;
+        }
+    }
+
+    &__signal {
+        font-weight: 700;
+
+        &--buy { color: var(--status-success); }
+        &--sell { color: var(--status-danger); }
+        &--hold { color: var(--text-general); }
+    }
+
+    &__disclaimer {
+        margin: 1.2rem 0 0;
+        color: var(--text-less-prominent);
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .market-scanner {
+        padding: 1.2rem;
+
+        &__table {
+            min-width: 640px;
+        }
+    }
+}
