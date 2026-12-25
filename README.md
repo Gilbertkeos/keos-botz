@@ -128,11 +128,11 @@ Deriv Blockly builder, charts, OAuth flow, and dashboard.
 - **Stake cap:** every new trade is forced to Stake basis and its stake is capped
   at 2% of the authenticated account's current balance. Smaller requested stakes
   remain smaller. The account balance must be available.
-- **Daily stop:** new trades are blocked once realized closed-contract losses reach
-  4% of the day's starting balance. The daily ledger is keyed by account and local
-  calendar date and saved in browser local storage.
-- **Limits:** max-trades and max-loss limits from a Blockly strategy are now checked
-  independently instead of requiring both settings to be present.
+- **Daily stop:** the 4% realized-loss stop is rechecked immediately before every
+  contract purchase. The daily ledger is keyed by account and local calendar date
+  and saved in browser local storage.
+- **Limits:** max-trades and max-loss limits from a Blockly strategy are checked
+  independently before every new contract, not only when the bot starts.
 - **Brand:** app name and theme are updated to SUPREME FX (gold / black).
 
 ### Important scope and limitations
