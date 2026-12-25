@@ -1,5 +1,3 @@
-import PurchaseFactory from './Purchase';
-
 const mockSend = jest.fn();
 const mockPrepareRiskManagedTrade = jest.fn();
 const mockContractStatus = jest.fn();
@@ -30,6 +28,8 @@ jest.mock('./state/actions', () => ({
 }));
 jest.mock('./state/constants', () => ({ BEFORE_PURCHASE: 'BEFORE_PURCHASE' }));
 jest.mock('../../../constants/messages', () => ({ LogTypes: { PURCHASE: 'PURCHASE' } }));
+
+const PurchaseFactory = require('./Purchase').default;
 
 const createPurchase = () => {
     const Purchase = PurchaseFactory(class {});
