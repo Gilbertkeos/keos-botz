@@ -1,4 +1,4 @@
-# Deriv Trading Bot
+# SUPREME FX Trading Bot
 
 A self-hosted, visual trading-bot builder on the Deriv WebSocket API. Drag-and-drop
 strategy building with Blockly, an interactive SmartCharts chart, automated strategy
@@ -11,7 +11,7 @@ execution, and dashboard/tutorials.
 
 ## Prerequisites
 
-- Node.js 18.18 or later
+- Node.js 22.12 or later (matches the `engines` requirement in `package.json`)
 
 ## Step 1: Register Your App ID
 
