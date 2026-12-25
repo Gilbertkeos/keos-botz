@@ -11,8 +11,9 @@ export const sendRiskManagedPurchase = ({
     accountId,
     checkLimits,
     send,
+    date = new Date(),
 }) => {
-    const approvedOptions = prepareRiskManagedTrade(tradeOptions, balance, accountId);
+    const approvedOptions = prepareRiskManagedTrade(tradeOptions, balance, accountId, date);
 
     if (approvedOptions.amount !== tradeOptions.amount) {
         throw new Error(
