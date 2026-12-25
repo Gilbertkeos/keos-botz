@@ -30,7 +30,7 @@ describe('LogoMark', () => {
 
     it('renders the resolved app name', () => {
         render(<LogoMark />);
-        expect(screen.getByText('Deriv Trading Bot')).toBeInTheDocument();
+        expect(screen.getByText('SUPREME FX')).toBeInTheDocument();
     });
 
     it('renders the logo image (first candidate) by default', () => {
@@ -71,7 +71,7 @@ describe('LogoMark', () => {
             setPreviewShowAppName(false);
         });
         render(<LogoMark />);
-        expect(screen.queryByText('Deriv Trading Bot')).not.toBeInTheDocument();
+        expect(screen.queryByText('SUPREME FX')).not.toBeInTheDocument();
         act(() => {
             setPreviewShowAppName(true);
         });
