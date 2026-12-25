@@ -10,7 +10,7 @@ const mockPurchaseSuccessful = jest.fn(() => ({ type: 'PURCHASE_SUCCESSFUL' }));
 const mockDoUntilDone = jest.fn(action => Promise.resolve().then(action));
 const mockTradeOptionToBuy = jest.fn(() => ({ amount: 10, basis: 'stake', contract_type: 'CALL' }));
 
-jest.mock('../../api/api-base', () => ({ api_base: { api: { send } } }));
+jest.mock('../../api/api-base', () => ({ api_base: { api: { send: mockSend } } }));
 jest.mock('../utils/broadcast', () => ({
     contractStatus: (...args) => mockContractStatus(...args),
     info: (...args) => mockInfo(...args),
@@ -36,7 +36,7 @@ const createPurchase = () => {
     const instance = new Purchase();
     instance.store = {
         getState: () => ({ scope: 'BEFORE_PURCHASE' }),
-        mockDispatch,
+        dispatch: mockDispatch,
     };
     instance.tradeOptions = { amount: 10, basis: 'stake' };
     instance.getBalance = jest.fn(() => 1000);
@@ -64,7 +64,7 @@ describe('SUPREME FX purchase boundary', () => {
         const instance = createPurchase();
 
         expect(() => instance.purchase('CALL')).toThrow('DEMO-ONLY');
-        expect(send).not.toHaveBeenCalled();
+        expect(mockSend).not.toHaveBeenCalled();
     });
 
     it('does not buy a stale proposal when the risk-approved stake differs', () => {
@@ -80,7 +80,7 @@ describe('SUPREME FX purchase boundary', () => {
 
         await instance.purchase('CALL');
 
-        expect(prepareRiskManagedTrade).toHaveBeenCalledWith(
+        expect(mockPrepareRiskManagedTrade).toHaveBeenCalledWith(
             instance.tradeOptions,
             1000,
             'VRTC123456'
