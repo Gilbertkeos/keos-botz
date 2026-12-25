@@ -72,7 +72,7 @@ describe('SUPREME FX purchase boundary', () => {
         const instance = createPurchase();
 
         expect(() => instance.purchase('CALL')).toThrow(/stake is stale/);
-        expect(send).not.toHaveBeenCalled();
+        expect(mockSend).not.toHaveBeenCalled();
     });
 
     it('checks limits and the risk guard before sending an approved demo buy request', async () => {
