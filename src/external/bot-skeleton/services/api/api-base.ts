@@ -8,6 +8,7 @@ import { TAuthData } from '@/types/api-types';
 import { clearAuthData } from '@/utils/auth-utils';
 import { handleBackendError, isBackendError } from '@/utils/error-handler';
 import { activeSymbolsProcessorService } from '../../../../services/active-symbols-processor.service';
+import { buildMarketWatchlist } from '../../../../services/market-scanner.service';
 import { observer as globalObserver } from '../../utils/observer';
 import { doUntilDone, socket_state } from '../tradeEngine/utils/helpers';
 import {
@@ -60,6 +61,8 @@ class APIBase {
     has_active_symbols = false;
     is_stopping = false;
     active_symbols: any[] = [];
+    /** Analysis-only symbol shortlist; never grants trade authorization. */
+    market_watchlist: any[] = [];
     current_auth_subscriptions: SubscriptionPromise[] = [];
     is_authorized = false;
     active_symbols_promise: Promise<any[] | undefined> | null = null;
@@ -429,11 +432,13 @@ class APIBase {
 
                 this.active_symbols = processedResult.enrichedSymbols;
                 this.pip_sizes = processedResult.pipSizes;
+                this.market_watchlist = buildMarketWatchlist(this.active_symbols);
             } catch (enrichmentError) {
                 console.warn('Symbol enrichment failed, using raw symbols:', enrichmentError);
                 // Fallback to raw symbols if enrichment fails
                 this.active_symbols = active_symbols;
                 this.pip_sizes = {};
+                this.market_watchlist = buildMarketWatchlist(this.active_symbols);
             }
 
             this.toggleRunButton(false);
