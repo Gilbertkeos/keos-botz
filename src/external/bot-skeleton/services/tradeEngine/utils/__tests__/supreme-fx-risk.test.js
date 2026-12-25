@@ -19,9 +19,21 @@ describe('SUPREME FX risk guard', () => {
         expect(options.amount).toBe(5);
     });
 
-    it('blocks non-demo accounts', () => {
-        expect(() => prepareRiskManagedTrade({ amount: 5 }, 1000, 'CR123456', date)).toThrow(/DEMO-ONLY/);
-    });
+    it.each(['VRTC123456', 'VRW123456', 'DEM123456', 'DOT123456'])(
+        'allows recognized demo account prefix %s while retaining the 2 percent stake cap',
+        accountId => {
+            const options = prepareRiskManagedTrade({ amount: 100, basis: 'stake' }, 1000, accountId, date);
+            expect(options.amount).toBe(20);
+            expect(options.basis).toBe('stake');
+        }
+    );
+
+    it.each(['CR123456', 'MF123456', 'UNKNOWN123', undefined, null])(
+        'blocks real, unknown, or missing account identity %s',
+        accountId => {
+            expect(() => prepareRiskManagedTrade({ amount: 5 }, 1000, accountId, date)).toThrow(/DEMO-ONLY/);
+        }
+    );
 
     it('pauses new trades after a 4 percent realized daily loss', () => {
         recordRiskManagedClose(account, -40, 960, date);
