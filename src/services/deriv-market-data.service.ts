@@ -1,5 +1,6 @@
 import { ActiveSymbolInput } from './active-symbols-processor.service';
 import { api_base } from '../external/bot-skeleton/services/api/api-base';
+import { doUntilDone } from '../external/bot-skeleton/services/tradeEngine/utils/helpers';
 import { analyzeMarketCandles, MarketCandle, MarketSignal } from './market-signal.service';
 
 type CandleHistoryRequest = {
@@ -19,6 +20,7 @@ type CandleHistoryResponse = {
         epoch?: number | string;
         open_time?: number | string;
     }>;
+    error?: { message?: string; code?: string };
 };
 
 export type CandleRequest = (request: CandleHistoryRequest) => Promise<CandleHistoryResponse>;
@@ -86,6 +88,10 @@ export const fetchCompletedMarketCandles = async (
         style: 'candles',
     });
 
+    if (response?.error) {
+        throw new Error(response.error.message || response.error.code || 'Deriv candle history request failed');
+    }
+
     return toCompletedCandles(response?.candles, candleCount);
 };
 
@@ -129,10 +135,10 @@ export const scanMarketWatchlist = async (
     return results;
 };
 
-
 /**
  * Run a manual, analysis-only scan against the app's existing Deriv connection.
- * No new websocket is opened and no order/proposal endpoint is called.
+ * Uses the app's established request/response correlation helper; no new
+ * websocket is opened and no order/proposal endpoint is called.
  */
 export const scanCurrentDerivMarkets = async (options: MarketScanOptions = {}): Promise<MarketSignal[]> => {
     const api = api_base.api;
@@ -141,8 +147,11 @@ export const scanCurrentDerivMarkets = async (options: MarketScanOptions = {}): 
     }
 
     const request: CandleRequest = async payload => {
-        // DerivAPIBasic.send resolves with the matching WebSocket response.
-        return (await api.send(payload)) as unknown as CandleHistoryResponse;
+        const response = await doUntilDone(() => api.send(payload), [], api_base) as CandleHistoryResponse;
+        if (response?.error) {
+            throw new Error(response.error.message || response.error.code || 'Deriv candle history request failed');
+        }
+        return response;
     };
 
     return scanMarketWatchlist(request, api_base.market_watchlist, options);
