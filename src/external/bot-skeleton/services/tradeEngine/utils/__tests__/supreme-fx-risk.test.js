@@ -1,4 +1,5 @@
 import {
+    getApprovedPurchaseOptions,
     getDailyRiskSnapshot,
     prepareRiskManagedTrade,
     recordRiskManagedClose,
@@ -44,4 +45,29 @@ describe('SUPREME FX risk guard', () => {
     it('rejects a missing or zero balance', () => {
         expect(() => prepareRiskManagedTrade({ amount: 1 }, 0, account, date)).toThrow(/balance is unavailable/);
     });
+
+    it('approves an unchanged stake at the final purchase boundary', () => {
+        const options = getApprovedPurchaseOptions({ amount: 20, basis: 'stake' }, 1000, account, date);
+        expect(options).toEqual({ amount: 20, basis: 'stake' });
+    });
+
+    it('rejects a stale proposal when the refreshed balance lowers the 2 percent cap', () => {
+        expect(() =>
+            getApprovedPurchaseOptions({ amount: 20, basis: 'stake' }, 500, account, date)
+        ).toThrow(/approved stake is stale/);
+    });
+
+    it('rejects a real or unknown account at the final purchase boundary', () => {
+        expect(() =>
+            getApprovedPurchaseOptions({ amount: 5, basis: 'stake' }, 1000, 'CR123456', date)
+        ).toThrow(/DEMO-ONLY/);
+    });
+
+    it('rejects a purchase after the daily realized-loss stop', () => {
+        recordRiskManagedClose(account, -40, 960, date);
+        expect(() =>
+            getApprovedPurchaseOptions({ amount: 5, basis: 'stake' }, 960, account, date)
+        ).toThrow(/daily loss limit reached/);
+    });
+
 });
