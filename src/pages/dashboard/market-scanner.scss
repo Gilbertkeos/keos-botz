@@ -30,8 +30,8 @@
         border: 0;
         border-radius: 0.4rem;
         padding: 0.8rem 1.4rem;
-        color: var(--text-colored-background);
-        background: var(--brand-red-coral);
+        color: #111827;
+        background: var(--brand-primary, #D4AF37);
         font-weight: 600;
         cursor: pointer;
 
@@ -73,8 +73,8 @@
     &__signal {
         font-weight: 700;
 
-        &--buy { color: var(--status-success); }
-        &--sell { color: var(--status-danger); }
+        &--buy { color: var(--brand-success, #10b981); }
+        &--sell { color: var(--brand-danger, #ef4444); }
         &--hold { color: var(--text-general); }
     }
 
