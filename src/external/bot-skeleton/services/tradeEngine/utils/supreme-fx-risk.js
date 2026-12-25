@@ -7,6 +7,29 @@
 const RISK_PER_TRADE = 0.02;
 const MAX_DAILY_LOSS = 0.04;
 const dailyAccounts = new Map();
+const STORAGE_KEY = 'supreme_fx_daily_risk_v1';
+
+const persistDailyAccounts = () => {
+    try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(dailyAccounts.entries())));
+        }
+    } catch {
+        // If browser storage is unavailable, this session still keeps an in-memory guard.
+    }
+};
+
+const hydrateDailyAccounts = () => {
+    try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+            const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
+            if (Array.isArray(saved)) saved.forEach(([key, value]) => dailyAccounts.set(key, value));
+        }
+    } catch {
+        // Ignore malformed or blocked local storage; the in-memory guard remains active.
+    }
+};
+hydrateDailyAccounts();
 
 const localDayKey = (date = new Date()) => {
     const year = date.getFullYear();
@@ -29,6 +52,9 @@ const getOrCreateDay = (accountId, balance, date = new Date()) => {
 
 export const prepareRiskManagedTrade = (tradeOptions, balance, accountId, date = new Date()) => {
     const numericBalance = Number(balance);
+    if (!(String(accountId).startsWith('VRTC') || String(accountId).startsWith('VRT'))) {
+        throw new Error('SUPREME FX is in DEMO-ONLY mode. Connect a Deriv demo account (VRTC/VRT) to start.');
+    }
     if (!Number.isFinite(numericBalance) || numericBalance <= 0) {
         throw new Error('SUPREME FX risk guard: account balance is unavailable.');
     }
@@ -51,10 +77,13 @@ export const prepareRiskManagedTrade = (tradeOptions, balance, accountId, date =
         throw new Error('SUPREME FX risk guard: trade stake must be greater than zero.');
     }
 
+    const cappedStake = Math.floor(Math.min(requestedStake, maxStake) * 100) / 100;
+    if (cappedStake <= 0) throw new Error('SUPREME FX risk guard: balance is too small for a positive stake under the 2% cap.');
+
     return {
         ...tradeOptions,
         basis: 'stake',
-        amount: Number(Math.min(requestedStake, maxStake).toFixed(2)),
+        amount: cappedStake,
     };
 };
 
@@ -63,6 +92,7 @@ export const recordRiskManagedClose = (accountId, profit, balance, date = new Da
     const day = getOrCreateDay(accountId, Number(balance), date);
     day.realizedProfit += Number(profit);
     day.tradesClosed += 1;
+    persistDailyAccounts();
 };
 
 export const getDailyRiskSnapshot = (accountId, balance, date = new Date()) => {
