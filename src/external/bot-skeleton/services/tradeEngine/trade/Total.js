@@ -4,6 +4,7 @@ import { LogTypes } from '../../../constants/messages';
 import { createError } from '../../../utils/error';
 import { observer as globalObserver } from '../../../utils/observer';
 import { info, log } from '../utils/broadcast';
+import { recordRiskManagedClose } from '../utils/supreme-fx-risk';
 
 const skeleton = {
     totalProfit: 0,
@@ -42,6 +43,7 @@ export default Engine =>
             const win = profit > 0;
 
             const accountStat = this.getAccountStat();
+            recordRiskManagedClose(this.accountInfo.loginid, profit, this.getBalance());
 
             accountStat.totalWins += win ? 1 : 0;
 
@@ -100,13 +102,11 @@ export default Engine =>
                 limitations: { maxLoss, maxTrades },
             } = tradeOption;
 
-            if (maxLoss && maxTrades) {
-                if (this.sessionRuns >= maxTrades) {
-                    throw createError('CustomLimitsReached', getLocalizedErrorMessage('MaxTradesReached'));
-                }
-                if (this.sessionProfit <= -maxLoss) {
-                    throw createError('CustomLimitsReached', getLocalizedErrorMessage('MaxLossReached'));
-                }
+            if (maxTrades && this.sessionRuns >= maxTrades) {
+                throw createError('CustomLimitsReached', getLocalizedErrorMessage('MaxTradesReached'));
+            }
+            if (maxLoss && this.sessionProfit <= -maxLoss) {
+                throw createError('CustomLimitsReached', getLocalizedErrorMessage('MaxLossReached'));
             }
         }
 
