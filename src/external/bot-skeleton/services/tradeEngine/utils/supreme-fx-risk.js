@@ -4,6 +4,8 @@
  * The current Blockly trade engine executes one contract at a time. This guard
  * caps stake size and realized daily drawdown; it does not promise profitability.
  */
+import { isDemoAccount } from '@/utils/account-helpers';
+
 const RISK_PER_TRADE = 0.02;
 const MAX_DAILY_LOSS = 0.04;
 const dailyAccounts = new Map();
@@ -53,14 +55,11 @@ const getOrCreateDay = (accountId, balance, date = new Date()) => {
 
 export const prepareRiskManagedTrade = (tradeOptions, balance, accountId, date = new Date()) => {
     const numericBalance = Number(balance);
-    if (!(String(accountId).startsWith('VRTC') || String(accountId).startsWith('VRT'))) {
-        throw new Error('SUPREME FX is in DEMO-ONLY mode. Connect a Deriv demo account (VRTC/VRT) to start.');
+    if (!accountId || !isDemoAccount(String(accountId))) {
+        throw new Error('SUPREME FX is in DEMO-ONLY mode. Connect a recognized Deriv demo account to start.');
     }
     if (!Number.isFinite(numericBalance) || numericBalance <= 0) {
         throw new Error('SUPREME FX risk guard: account balance is unavailable.');
-    }
-    if (!accountId) {
-        throw new Error('SUPREME FX risk guard: account identity is unavailable.');
     }
     if (tradeOptions.basis && tradeOptions.basis !== 'stake') {
         throw new Error('SUPREME FX risk guard: use Stake basis so the 2% risk cap can be enforced.');
