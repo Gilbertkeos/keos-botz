@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { localize } from '@deriv-com/translations';
 import {
     scanCurrentDerivMarkets,
+    scanCurrentDerivSmartGrid,
     MarketScanOptions,
+    SmartGridScanResult,
 } from '@/services/deriv-market-data.service';
 import { MarketSignal } from '@/services/market-signal.service';
 import './market-scanner.scss';
@@ -15,6 +17,7 @@ const SCAN_OPTIONS: MarketScanOptions = {
 
 const MarketScanner = () => {
     const [signals, setSignals] = useState<MarketSignal[]>([]);
+    const [gridResults, setGridResults] = useState<SmartGridScanResult[]>([]);
     const [is_scanning, setIsScanning] = useState(false);
     const [message, setMessage] = useState('');
 
@@ -23,8 +26,10 @@ const MarketScanner = () => {
         setMessage('');
         try {
             const results = await scanCurrentDerivMarkets(SCAN_OPTIONS);
+            const grid = await scanCurrentDerivSmartGrid(SCAN_OPTIONS);
             setSignals(results);
-            if (results.length === 0) {
+            setGridResults(grid);
+            if (results.length === 0 && grid.length === 0) {
                 setMessage(localize('No markets are ready to scan. Check your Deriv connection and market list.'));
             }
         } catch {
@@ -34,8 +39,8 @@ const MarketScanner = () => {
         }
     };
 
-    const formatPrice = (value: number) =>
-        Number.isFinite(value)
+    const formatPrice = (value: number | null) =>
+        value !== null && Number.isFinite(value)
             ? value.toLocaleString(undefined, { maximumFractionDigits: 6 })
             : '—';
 
@@ -86,8 +91,40 @@ const MarketScanner = () => {
                     </table>
                 </div>
             )}
+            {gridResults.length > 0 && (
+                <div className='market-scanner__table-wrap'>
+                    <h4>{localize('Smart Grid AI — adaptive level analysis')}</h4>
+                    <p>{localize('Range-only proposals using ATR spacing. TREND and high-volatility markets are paused.')}</p>
+                    <table className='market-scanner__table'>
+                        <thead>
+                            <tr>
+                                <th>{localize('Market')}</th>
+                                <th>{localize('Regime')}</th>
+                                <th>{localize('Grid')}</th>
+                                <th>{localize('ATR spacing')}</th>
+                                <th>{localize('Proposed levels')}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {gridResults.map(({ symbol, analysis }) => (
+                                <tr key={symbol}>
+                                    <td>{symbol}</td>
+                                    <td>{analysis.regime.replace('_', ' ')}</td>
+                                    <td>{analysis.gridAllowed ? localize('Analysis allowed') : localize('Paused')}</td>
+                                    <td>{formatPrice(analysis.spacing)}</td>
+                                    <td>
+                                        {analysis.levels.length
+                                            ? analysis.levels.map(level => `${level.side} ${formatPrice(level.price)}`).join(' · ')
+                                            : analysis.reason}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
             <p className='market-scanner__disclaimer'>
-                {localize('Signals are informational only, not trade instructions or a profit guarantee.')}
+                {localize('Signals and grid levels are informational proposals only. They do not place trades or guarantee results.')}
             </p>
         </section>
     );
